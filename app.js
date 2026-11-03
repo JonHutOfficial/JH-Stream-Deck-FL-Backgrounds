@@ -104,8 +104,8 @@ const DEVICES = [
     art: 'devices/mk2.png',
     width: 960,
     height: 544,
-    // Milder clip so exported key art matches the physical MK.2 bezel.
-    radius: 16,
+    // Square Perfect Grid — no soft clip; hardware bezel handles edges.
+    radius: 0,
     dir: 'mk2/',
     workBg: 'mk2/Background_working_space.png',
     exportBg: 'mk2/Background.png',
