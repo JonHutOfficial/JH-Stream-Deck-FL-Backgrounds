@@ -130,7 +130,8 @@ const DEVICES = [
     art: 'devices/xl.png',
     width: 1024,
     height: 600,
-    radius: 18,
+    // Square Perfect Grid — no soft clip; the grid PNG owns the corners.
+    radius: 0,
     dir: '',
     workBg: 'xl/Background_working_space.png',
     exportBg: 'xl/Background.png',
@@ -157,7 +158,8 @@ const DEVICES = [
     imgW: 1024,
     width: 800,
     height: 480,
-    radius: 18,
+    // Square Perfect Grid — no soft clip; the grid PNG owns the corners.
+    radius: 0,
     dir: '',
     workBg: 'plus/Background_working_space.png',
     exportBg: 'plus/Background.png',
@@ -338,7 +340,7 @@ function paintGrid(target, showSelection) {
   }
   paintCtx = target.getContext('2d');
   const ready = device.ready;
-  const radius = device.radius || 22;
+  const radius = clipRadius(device);
   paintCtx.clearRect(0, 0, width, height);
   const background = images.get(showSelection || target._workBg ? device.workBg : device.exportBg)
     || images.get(device.exportBg);
@@ -481,7 +483,7 @@ function wellHasArt(slot) {
 }
 
 function sharpenWell(well, width, height) {
-  const radius = currentDevice().radius || 22;
+  const radius = clipRadius(currentDevice());
   const margin = 3;
   const amount = 0.55;
   const image = paintCtx.getImageData(well.x0, well.y0, width, height);
@@ -541,7 +543,7 @@ function drawKeyShadows() {
   wells().forEach((well) => {
     const width = well.x1 - well.x0 + 1;
     const height = well.y1 - well.y0 + 1;
-    const radius = currentDevice().radius || 22;
+    const radius = clipRadius(currentDevice());
     paintCtx.save();
     paintCtx.beginPath();
     roundRect(paintCtx, well.x0, well.y0, width, height, radius);
@@ -556,7 +558,7 @@ function drawKeyShadows() {
 
 function drawKeyBevel(well, width, height) {
   paintCtx.save();
-  const radius = (currentDevice().radius || 22) - 1;
+  const radius = Math.max(0, clipRadius(currentDevice()) - 1);
   paintCtx.beginPath();
   roundRect(paintCtx, well.x0 + 0.5, well.y0 + 0.5, width - 1, height - 1, radius);
   const edge = paintCtx.createLinearGradient(well.x0, well.y0, well.x0, well.y1);
@@ -572,7 +574,7 @@ function drawKeyBevel(well, width, height) {
 
 function strokeWell(well, primary) {
   paintCtx.save();
-  const radius = currentDevice().radius || 22;
+  const radius = clipRadius(currentDevice());
   paintCtx.beginPath();
   roundRect(paintCtx, well.x0 - 3, well.y0 - 3, well.x1 - well.x0 + 6, well.y1 - well.y0 + 6, radius);
   const ring = paintCtx.createLinearGradient(well.x1, well.y0, well.x0, well.y1);
@@ -692,6 +694,12 @@ function setScrollFade(scroller, fade) {
 
 function syncPanelFade() {
   setScrollFade(panelScroll, panelFade);
+}
+
+/** Export clip. 0 is a square well; only a missing radius falls back to 22. */
+function clipRadius(device) {
+  const value = Number(device && device.radius);
+  return Number.isFinite(value) ? value : 22;
 }
 
 function roundRect(context, x, y, w, h, r) {
